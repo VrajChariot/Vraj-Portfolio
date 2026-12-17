@@ -1,0 +1,44 @@
+<%
+    const swarms = [
+        { id: 'scaffold', name: 'Scaffold', does: 'Frames the HTML structure' },
+        { id: 'copy', name: 'Copy', does: 'Writes the content' },
+        { id: 'style', name: 'Style', does: 'Applies the CSS' },
+        { id: 'verify', name: 'Verify', does: 'Checks contrast and size' },
+    ];
+%>
+<div class="build" role="dialog" aria-modal="true" aria-label="Building the page" data-build>
+    <canvas class="build-canvas" aria-hidden="true" data-build-canvas></canvas>
+
+    <aside class="build-roster" aria-hidden="true">
+        <h2 class="build-title">Four swarms are building this page</h2>
+        <ul class="build-swarms">
+            <% swarms.forEach(function (swarm) { %>
+            <li class="build-swarm" data-swarm="<%= swarm.id %>">
+                <span class="build-swarm__hub" data-hub></span>
+                <span class="build-swarm__name"><%= swarm.name %></span>
+                <span class="build-swarm__count" data-count>0</span>
+                <span class="build-swarm__does"><%= swarm.does %></span>
+            </li>
+            <% }); %>
+        </ul>
+        <dl class="build-stats">
+            <div><dt>Built</dt><dd data-stat="built">0</dd></div>
+            <div><dt>Checked</dt><dd data-stat="checked">0</dd></div>
+        </dl>
+    </aside>
+
+    <aside class="build-feed" aria-hidden="true">
+        <section class="build-feed__section">
+            <h3 class="build-feed__title">Source files</h3>
+            <ul class="build-files" data-build-files></ul>
+        </section>
+        <section class="build-feed__section">
+            <h3 class="build-feed__title">What the agents report</h3>
+            <ol class="build-log" data-build-log></ol>
+        </section>
+    </aside>
+    <button type="button" class="build-skip" data-build-skip>Skip the build</button>
+    <span class="build-progress" aria-hidden="true" data-build-progress></span>
+
+    <script type="module" src="/js/build/index.js"></script>
+</div>

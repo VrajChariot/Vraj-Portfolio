@@ -1,6 +1,6 @@
 // Hero entry: wires the waveform, pointer input, readout, intro and lifecycle.
 
-import { prefersReducedMotion, signalIntroDone } from '../core/motion.js';
+import { prefersReducedMotion, signalIntroDone, whenBuilt } from '../core/motion.js';
 import { loadSource } from './glyphs.js';
 import { introProgress, playIntro } from './intro.js';
 import { restoreKerning } from './kerning.js';
@@ -16,7 +16,7 @@ const SOURCE_URL = new URL('./signal.js', import.meta.url);
 // A moment in the signal that reads well as a single still frame.
 const STILL_TIME = 4.2;
 
-function init(hero) {
+async function init(hero) {
   const band = hero.querySelector('[data-hero-band]');
   const wave = createWave({ hero, band, canvas: hero.querySelector('[data-hero-canvas]') });
   const reduced = prefersReducedMotion();
@@ -45,8 +45,9 @@ function init(hero) {
 
   const readPointer = createPointerInput(hero);
   const showHz = createReadout(hero.querySelector('[data-hero-readout]'));
+  const built = await whenBuilt();
   const started = performance.now();
-  playIntro(hero);
+  playIntro(hero, { text: !built });
 
   runWhileVisible(hero, (now, dt) => {
     const t = now / 1000;

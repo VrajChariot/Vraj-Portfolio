@@ -189,8 +189,9 @@
     }
   }
 
-  /* Pre-intro state, only when the hero script can run the sequence. */
-  html.js:not(.is-ready) {
+  /* Pre-intro state, only when the hero script can run the sequence. After the
+     build animation the text is already on screen; only the readout arrives. */
+  html.js:not(.is-ready, .is-built) {
     .hero-letter {
       transform: translateY(1.25em);
     }
@@ -198,5 +199,9 @@
     .hero [data-hero-reveal] {
       opacity: 0;
     }
+  }
+
+  html.js.is-built:not(.is-ready) .hero-band [data-hero-reveal] {
+    opacity: 0;
   }
 }

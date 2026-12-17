@@ -21,14 +21,24 @@ data/skills.js           Skill groups and the patterns used to find evidence for
 lib/viewModels.js        Maps Mongo documents to template data; links skills to projects and roles
 lib/annotate.js          Marks each project's stack items where its description mentions them
 views/index.ejs          Page layout
-views/partials/          head, nav, footer, cursor
+views/partials/          head, build (load animation stage), nav, footer, cursor
 views/sections/          hero, about, work, experience, skills, contact
 styles/input.css         Tailwind entry; imports tokens, base, and one file per section/component
 styles/tokens.css        Design tokens (colour, type, easing); the default palette is disabled
 public/js/core/          Shared motion helpers and the intro contract
+public/js/build/         Load-time build animation: measure, timeline, camera, scene, swarms, HUD
 public/js/               Section and component scripts, one module per responsibility
 public/output.css        Compiled CSS (committed, Vercel serves it as-is)
 ```
+
+## Load animation
+
+On the first visit of a browser session, four agent swarms build the page live on a blueprint stage drawn in the site's own palette, then the camera swoops back to the hero and hands off to the real page. Scaffold frames the HTML (DevTools-style chips name each element and its size), Copy writes the content, Style applies the CSS, and Verify checks contrast and size. A file list shows the real source files being written, and a terminal streams what each agent does, taken from the page's own markup, computed styles and measured contrast.
+
+- It draws the real page: `public/js/build/measure.js` reads the live DOM (section backgrounds, boxes, borders, SVG strokes and every line of text with its font and colour) after the fonts load, so it always matches the current content and layout.
+- `timeline.js` schedules every piece as a pure function of time; the swarms in `swarm.js` act out that schedule, so skipping to the end is just a time jump.
+- Skip with the button or `Esc`. It does not play for reduced-motion visitors, deep links (`#work`) or repeat visits in the same session. Add `?build` to the URL to replay it.
+- The head script in `views/partials/head.ejs` decides before first paint; `core/motion.js` holds the hero intro and the other sections' reveals until the build hands off.
 
 ## Setup
 

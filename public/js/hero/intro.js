@@ -43,10 +43,13 @@ const arrive = (element, index) =>
 
 // Plays the DOM half of the intro. Once `is-ready` lands the pre-intro CSS no
 // longer applies, so releasing the fills afterwards changes nothing on screen.
-export async function playIntro(hero) {
+// After the build animation the name, intro and actions are already on screen
+// (`text: false`), so only the readout on the wave still arrives.
+export async function playIntro(hero, { text = true } = {}) {
+  const reveals = text ? '[data-hero-reveal]' : '.hero-band [data-hero-reveal]';
   const animations = [
-    ...[...hero.querySelectorAll('.hero-letter')].map(rise),
-    ...[...hero.querySelectorAll('[data-hero-reveal]')].map(arrive),
+    ...(text ? [...hero.querySelectorAll('.hero-letter')].map(rise) : []),
+    ...[...hero.querySelectorAll(reveals)].map(arrive),
   ];
   await Promise.allSettled(animations.map((animation) => animation.finished));
   signalIntroDone();

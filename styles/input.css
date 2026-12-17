@@ -5,6 +5,7 @@
 @import "./components/nav.css";
 @import "./components/cursor.css";
 @import "./components/footer.css";
+@import "./components/build.css";
 
 @import "./sections/hero.css";
 @import "./sections/about.css";

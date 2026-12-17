@@ -1,0 +1,439 @@
+/* Load-time build animation: four swarms build the page on a blueprint stage.
+   The canvas (public/js/build) does the drawing; this styles the roster, the
+   file list, the terminal and the controls around it. Colours are the site's
+   own tokens, and the canvas reads them from here instead of keeping a second
+   palette. */
+@layer components {
+  /* Reserve the scrollbar's space while the page is held, so handing off to the
+     real page never shifts the layout the animation measured. */
+  html.is-building {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+    background: var(--color-paper-deep);
+  }
+
+  .build {
+    --build-stage: var(--color-paper-deep);
+    --build-grid: var(--color-steel);
+    /* Unbuilt work is drawn in blueprint ultramarine, then turns to ink as it is painted. */
+    --build-draft: var(--color-ultra);
+    --build-seam: var(--color-ultra);
+    --build-scaffold: var(--color-steel);
+    --build-copy: var(--color-ink);
+    --build-style: var(--color-ultra);
+    --build-verify: var(--color-ultra-deep);
+    --build-check: var(--color-ultra);
+    --build-check-deep: var(--color-ultra-pale);
+    --build-gutter: clamp(1.25rem, 3vw, 2.5rem);
+    --build-column: clamp(14rem, 18vw, 20rem);
+
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: none;
+    background: var(--build-stage);
+    color: var(--color-ink);
+    transition: opacity 0.5s linear;
+  }
+
+  html.is-building .build,
+  .build.is-leaving {
+    display: block;
+  }
+
+  .build.is-leaving {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .build-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .build-roster,
+  .build-feed,
+  .build-skip {
+    transition: opacity 0.45s linear;
+  }
+
+  .build.is-finale {
+    .build-roster,
+    .build-feed,
+    .build-skip {
+      opacity: 0;
+    }
+  }
+
+  /* Small screens: the skip button sits over the page, so it gets a scrim too. */
+  .build::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 4.25rem;
+    background: linear-gradient(to bottom, var(--build-stage) 35%, transparent);
+    pointer-events: none;
+    transition: opacity 0.45s linear;
+
+    @media (width >= 56rem) {
+      display: none;
+    }
+  }
+
+  .build.is-finale::before {
+    opacity: 0;
+  }
+
+  /* Roster */
+  .build-roster {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 2.5rem 1rem 1.25rem;
+    /* On small screens the roster sits over the page, so it carries its own scrim. */
+    background: linear-gradient(to top, var(--build-stage) 62%, transparent);
+
+    @media (width >= 56rem) {
+      inset: clamp(1.5rem, 7vh, 4rem) auto auto var(--build-gutter);
+      width: var(--build-column);
+      padding: 0;
+      background: none;
+    }
+  }
+
+  .build-title {
+    display: none;
+    margin-block-end: 1.75rem;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: 1.12;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+
+    @media (width >= 56rem) {
+      display: block;
+    }
+  }
+
+  .build-swarms {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+
+    @media (width >= 56rem) {
+      grid-template-columns: 1fr;
+      gap: 1.125rem;
+    }
+  }
+
+  .build-swarm {
+    --swarm: var(--build-scaffold);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.625rem;
+    row-gap: 0.125rem;
+
+    @media (width >= 56rem) {
+      grid-template-columns: 1.25rem 1fr auto;
+      column-gap: 0.875rem;
+    }
+
+    &[data-swarm="copy"] {
+      --swarm: var(--build-copy);
+    }
+
+    &[data-swarm="style"] {
+      --swarm: var(--build-style);
+    }
+
+    &[data-swarm="verify"] {
+      --swarm: var(--build-verify);
+    }
+  }
+
+  /* The marker agents of this swarm leave from and return to; its shape is the
+     agent's shape on the canvas. */
+  .build-swarm__hub {
+    position: relative;
+    width: 0.75rem;
+    height: 0.75rem;
+    justify-self: center;
+    background: var(--swarm);
+  }
+
+  [data-swarm="scaffold"] .build-swarm__hub {
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
+  [data-swarm="copy"] .build-swarm__hub {
+    border-radius: 9999px;
+  }
+
+  [data-swarm="style"] .build-swarm__hub {
+    clip-path: polygon(50% 6%, 100% 94%, 0 94%);
+  }
+
+  [data-swarm="verify"] .build-swarm__hub {
+    background: none;
+    border: 2px solid var(--swarm);
+    border-radius: 9999px;
+  }
+
+  .build-swarm__name {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    line-height: 1.1;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .build-swarm__count {
+    grid-column: 2;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-steel);
+
+    @media (width >= 56rem) {
+      grid-column: auto;
+    }
+  }
+
+  .build-swarm__does {
+    display: none;
+    grid-column: 2 / -1;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    color: var(--color-steel);
+
+    @media (width >= 56rem) {
+      display: block;
+    }
+  }
+
+  .build-stats {
+    display: none;
+    margin-block-start: 2.5rem;
+    gap: 1.5rem;
+
+    @media (width >= 56rem) {
+      display: flex;
+    }
+
+    dt {
+      font-size: var(--text-sm);
+      color: var(--color-steel);
+    }
+
+    dd {
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      line-height: 1.1;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-ink);
+    }
+  }
+
+  /* Right column mirrors the roster: Funnel Display headings, hairline-ruled
+     rows, ink on the stage. Source files above, what the agents report below. */
+  .build-feed {
+    display: none;
+
+    @media (width >= 72rem) {
+      position: absolute;
+      inset: clamp(1.5rem, 7vh, 4rem) var(--build-gutter) 5rem auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      width: var(--build-column);
+    }
+  }
+
+  .build-feed__title {
+    margin-block-end: 0.75rem;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    line-height: 1.1;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .build-feed__section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+
+    &:last-child {
+      flex: 1;
+    }
+  }
+
+  .build-files,
+  .build-log {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: clip;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .build-files {
+    height: 8.5rem;
+    /* Older rows fade out at the top instead of being cut mid-line. */
+    mask-image: linear-gradient(to bottom, transparent, #000 40%);
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: 0.4rem;
+      border-top: 1px solid var(--color-rule);
+      color: var(--color-ink);
+    }
+
+    li span:first-child {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    li span:last-child {
+      flex: none;
+    }
+
+    li[hidden] {
+      display: none;
+    }
+
+    li[data-state="writing"] span:last-child,
+    li[data-state="styling"] span:last-child {
+      color: var(--color-ultra);
+    }
+
+    li[data-state="written"],
+    li[data-state="styled"] {
+      color: var(--color-steel);
+    }
+  }
+
+  .build-log {
+    flex: 1;
+    min-height: 0;
+    mask-image: linear-gradient(to bottom, transparent, #000 18%);
+
+    li {
+      --swarm: var(--color-steel);
+      display: grid;
+      grid-template-columns: 0.75rem 1fr;
+      column-gap: 0.75rem;
+      align-items: start;
+      padding-block: 0.45rem;
+      border-top: 1px solid var(--color-rule);
+      color: var(--color-ink);
+      opacity: 0.45;
+    }
+
+    li:nth-last-child(-n + 6) {
+      opacity: 0.7;
+    }
+
+    li:last-child {
+      opacity: 1;
+    }
+
+    /* The marker is the reporting swarm's own shape, as in the roster. */
+    li::before {
+      content: "";
+      width: 0.625rem;
+      height: 0.625rem;
+      margin-block-start: 0.2rem;
+      justify-self: center;
+      background: var(--swarm);
+    }
+
+    li[data-swarm="scaffold"]::before {
+      --swarm: var(--build-scaffold);
+      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    }
+
+    li[data-swarm="copy"]::before {
+      --swarm: var(--build-copy);
+      border-radius: 9999px;
+    }
+
+    li[data-swarm="style"]::before {
+      --swarm: var(--build-style);
+      clip-path: polygon(50% 6%, 100% 94%, 0 94%);
+    }
+
+    li[data-swarm="verify"]::before {
+      background: none;
+      border: 2px solid var(--build-verify);
+      border-radius: 9999px;
+    }
+
+    /* Messages may take two lines; the agent's id leads in steel. */
+    li > span {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    /* Only passed checks take the accent. */
+    li[data-kind="✓"] > span {
+      color: var(--color-ultra);
+    }
+
+    b {
+      margin-inline-end: 0.5rem;
+      font-weight: 400;
+      color: var(--color-steel);
+    }
+  }
+
+  /* Same pill as the hero's primary action. */
+  .build-skip {
+    position: absolute;
+    z-index: 1;
+    inset: 0.875rem 0.875rem auto auto;
+    min-height: 2.5rem;
+    padding-inline: 1.25rem;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition:
+      opacity 0.45s linear,
+      background-color 0.4s var(--ease-in-out-quart);
+
+    @media (width >= 56rem) {
+      inset: auto var(--build-gutter) 1.5rem auto;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: var(--color-ultra);
+    }
+  }
+
+  .build-progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--color-ultra);
+    transform: scaleX(var(--build-progress, 0));
+    transform-origin: left;
+  }
+}
